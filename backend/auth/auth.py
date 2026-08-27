@@ -51,8 +51,9 @@ def get_current_user(
         user_id: str = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except JWTError:
-        raise credentials_exception
+   except JWTError as e:
+    print("JWT ERROR:", type(e).__name__, str(e))
+    raise credentials_exception
 
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
