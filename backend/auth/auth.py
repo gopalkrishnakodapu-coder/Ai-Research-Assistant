@@ -34,7 +34,7 @@ def create_access_token(data: dict) -> str:
     expire = dt.datetime.utcnow() + dt.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-
+    
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
@@ -46,18 +46,26 @@ def get_current_user(
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
+
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])   
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM]
+        )
         user_id: str = payload.get("sub")
+
         if user_id is None:
             raise credentials_exception
-   except JWTError as e:
-    print("JWT ERROR:", type(e).__name__, str(e))
-    raise credentials_exception
+
+    except JWTError as e:
+        raise credentials_exception
 
     user = db.query(User).filter(User.id == user_id).first()
+
     if user is None:
         raise credentials_exception
+
     return user
 
 
